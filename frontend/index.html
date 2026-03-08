@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathQuest - Grade 3 Math Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #4FC3F7;
+    --sun: #FFD54F;
+    --grass: #81C784;
+    --cloud: #ffffff;
+    --purple: #CE93D8;
+    --orange: #FFB74D;
+    --pink: #F48FB1;
+    --red: #EF5350;
+    --blue: #42A5F5;
+    --teal: #26C6DA;
+    --bg: #E3F2FD;
+    --card: #ffffff;
+    --text: #1A237E;
+    --muted: #546E7A;
+    --shadow: rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCREENS ──────────────────────────────────────── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ─── ANIMATED BG ───────────────────────────────────── */
+  .sky-bg {
+    background: linear-gradient(180deg, #B3E5FC 0%, #E1F5FE 60%, #E8F5E9 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.85;
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  @keyframes drift {
+    from { transform: translateX(-200px); }
+    to   { transform: translateX(110vw); }
+  }
+
+  /* ─── LANDING SCREEN ────────────────────────────────── */
+  #landing {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .logo-wrapper {
+    position: relative;
+    z-index: 10;
+    animation: bounceIn 0.8s cubic-bezier(0.36,0.07,0.19,0.97);
+  }
+  @keyframes bounceIn {
+    0%   { transform: scale(0.3) rotate(-10deg); opacity:0; }
+    60%  { transform: scale(1.1) rotate(3deg); }
+    80%  { transform: scale(0.95); }
+    100% { transform: scale(1) rotate(0deg); opacity:1; }
+  }
+  .logo-icon {
+    font-size: 5rem;
+    display: block;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-14px); }
+  }
+  .logo-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    color: #1565C0;
+    text-shadow: 3px 3px 0 #FFD54F, 5px 5px 0 rgba(0,0,0,0.08);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .logo-sub {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0288D1;
+    margin-top: 0.5rem;
+    letter-spacing: 1px;
+  }
+  .stars-row {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: 1.2rem 0;
+    font-size: 1.6rem;
+    animation: shimmer 2s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer {
+    from { filter: brightness(1); }
+    to   { filter: brightness(1.4); }
+  }
+
+  .landing-cards {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 2rem 0;
+    z-index: 10;
+    position: relative;
+  }
+  .feature-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.4rem 1.6rem;
+    width: 160px;
+    box-shadow: 0 6px 20px var(--shadow);
+    transition: transform 0.25s;
+  }
+  .feature-card:hover { transform: translateY(-6px) rotate(-1deg); }
+  .feature-card .icon { font-size: 2.4rem; display: block; margin-bottom: 0.5rem; }
+  .feature-card p { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+
+  .btn-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 10;
+    position: relative;
+  }
+
+  /* ─── BUTTONS ───────────────────────────────────────── */
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    padding: 0.9rem 2.4rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,0);
+    transition:background 0.2s;
+  }
+  .btn:hover::after { background:rgba(255,255,255,0.18); }
+  .btn:active { transform: scale(0.96) !important; }
+  .btn-primary {
+    background: linear-gradient(135deg, #1E88E5, #1565C0);
+    color: white;
+    box-shadow: 0 6px 0 #0D47A1, 0 8px 20px rgba(21,101,192,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #0D47A1, 0 12px 24px rgba(21,101,192,0.4); }
+  .btn-secondary {
+    background: linear-gradient(135deg, #FFB300, #F57F17);
+    color: white;
+    box-shadow: 0 6px 0 #E65100, 0 8px 20px rgba(245,127,23,0.4);
+  }
+  .btn-secondary:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #E65100, 0 12px 24px rgba(245,127,23,0.4); }
+  .btn-green {
+    background: linear-gradient(135deg, #43A047, #2E7D32);
+    color: white;
+    box-shadow: 0 6px 0 #1B5E20, 0 8px 20px rgba(46,125,50,0.4);
+  }
+  .btn-green:hover { transform: translateY(-3px); }
+  .btn-sm { font-size: 1rem; padding: 0.6rem 1.6rem; }
+  .btn-danger {
+    background: linear-gradient(135deg,#EF5350,#C62828);
+    color:white;
+    box-shadow: 0 6px 0 #B71C1C, 0 8px 20px rgba(198,40,40,0.3);
+  }
+
+  /* ─── AUTH SCREEN ───────────────────────────────────── */
+  #auth {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .auth-box {
+    background: white;
+    border-radius: 28px;
+    padding: 2.5rem 2.8rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 10;
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity:0; }
+    to   { transform: translateY(0);    opacity:1; }
+  }
+  .auth-box h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #1565C0;
+    text-align: center;
+    margin-bottom: 0.3rem;
+  }
+  .auth-tabs {
+    display: flex;
+    background: #EEF2FF;
+    border-radius: 14px;
+    padding: 4px;
+    margin: 1.2rem 0;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 0.7rem;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.25s;
+  }
+  .auth-tab.active {
+    background: white;
+    color: #1565C0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 0.85rem 1.1rem;
+    border: 2.5px solid #E3E8FF;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    background: #F8FAFF;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: #1E88E5;
+    box-shadow: 0 0 0 3px rgba(30,136,229,0.15);
+    background: white;
+  }
+  .error-msg {
+    color: var(--red);
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 0.3rem;
+    display: none;
+  }
+
+  /* ─── TOP NAV ───────────────────────────────────────── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: white;
+    box-shadow: 0 2px 12px var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: #1565C0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .student-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #42A5F5, #1565C0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    box-shadow: 0 3px 10px rgba(21,101,192,0.3);
+  }
+  .student-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+  .student-points {
+    background: linear-gradient(135deg, #FFD54F, #FFB300);
+    color: #4E342E;
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* ─── DASHBOARD ─────────────────────────────────────── */
+  #dashboard { flex-direction: column; background: var(--bg); }
+  .dash-content { padding: 2rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  .welcome-banner {
+    background: linear-gradient(135deg, #1E88E5 0%, #1565C0 50%, #0D47A1 100%);
+    border-radius: 24px;
+    padding: 2rem 2.5rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(21,101,192,0.35);
+    overflow: hidden;
+    position: relative;
+  }
+  .welcome-banner::before {
+    content: '🌟';
+    position: absolute;
+    right: 2rem;
+    font-size: 6rem;
+    opacity: 0.15;
+    animation: float 4s ease-in-out infinite;
+  }
+  .welcome-banner h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    margin-bottom: 0.4rem;
+  }
+  .welcome-banner p { opacity: 0.9; font-size: 1rem; font-weight: 600; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    height: 12px;
+    margin-top: 1rem;
+    overflow: hidden;
+    width: 100%;
+    max-width: 300px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #FFD54F, #FFB300);
+    animation: growBar 1s ease forwards;
+    width: 0;
+  }
+  @keyframes growBar {
+    to { width: var(--prog); }
+  }
+
+  /* stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.4rem 1.6rem;
+    box-shadow: 0 4px 16px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-4px); }
+  .stat-icon { font-size: 2.2rem; }
+  .stat-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .stat-value { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--text); line-height: 1; }
+
+  /* section header */
+  .section-header {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* lessons grid */
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 3rem;
+  }
+  .lesson-card {
+    background: white;
+    border-radius: 22px;
+    padding: 1.6rem;
+    box-shadow: 0 6px 20px var(--shadow);
+    cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid transparent;
+  }
+  .lesson-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.14);
+  }
+  .lesson-card.locked {
+    cursor: not-allowed;
+    opacity: 0.65;
+    filter: grayscale(40%);
+  }
+  .lesson-card.locked:hover { transform: none; box-shadow: 0 6px 20px var(--shadow); }
+  .lesson-card.completed { border-color: #43A047; }
+  .lesson-card-icon {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  .lesson-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+  }
+  .lesson-card p { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+  .lesson-points-badge {
+    background: #EEF2FF;
+    color: #1565C0;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+  }
+  .lock-badge {
+    background: #ECEFF1;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .done-badge {
+    background: #E8F5E9;
+    color: #2E7D32;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+  }
+  .ribbon {
+    position: absolute;
+    top: 12px; right: -28px;
+    background: #43A047;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 36px;
+    transform: rotate(45deg);
+    letter-spacing: 1px;
+  }
+
+  /* ─── LESSON / QUIZ SCREEN ──────────────────────────── */
+  #quiz { background: var(--bg); }
+  .quiz-header {
+    background: white;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+  .quiz-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .quiz-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--text);
+  }
+  .quiz-progress-text {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .quiz-prog-bar {
+    flex: 1;
+    max-width: 300px;
+    height: 14px;
+    background: #EEF2FF;
+    border-radius: 20px;
+    margin: 0 2rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .quiz-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #42A5F5, #1565C0);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+  .timer-bubble {
+    background: linear-gradient(135deg, #FFD54F, #FFB300);
+    color: #4E342E;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    min-width: 80px;
+    text-align: center;
+  }
+  .timer-bubble.warning { background: linear-gradient(135deg,#EF5350,#C62828); color:white; animation: pulse 0.5s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .quiz-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 2rem;
+    max-width: 740px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .mascot-speech {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    width: 100%;
+  }
+  .mascot { font-size: 4rem; animation: float 2.5s ease-in-out infinite; }
+  .speech-bubble {
+    background: white;
+    border-radius: 20px 20px 20px 4px;
+    padding: 1.2rem 1.5rem;
+    box-shadow: 0 4px 16px var(--shadow);
+    flex: 1;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    position: relative;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    width: 100%;
+    box-shadow: 0 8px 30px var(--shadow);
+    animation: fadeInCard 0.4s ease;
+  }
+  @keyframes fadeInCard {
+    from { transform: translateY(20px); opacity:0; }
+    to   { transform: translateY(0);    opacity:1; }
+  }
+  .question-num {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #1E88E5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.8rem;
+  }
+  .question-text {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    color: var(--text);
+    margin-bottom: 2rem;
+    line-height: 1.3;
+  }
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .choice-btn {
+    background: #F0F7FF;
+    border: 3px solid #DBEAFE;
+    border-radius: 16px;
+    padding: 1.2rem 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+  }
+  .choice-btn:hover {
+    background: #DBEAFE;
+    border-color: #1E88E5;
+    transform: scale(1.03);
+  }
+  .choice-btn.selected { background: #DBEAFE; border-color: #1E88E5; }
+  .choice-btn.correct  { background: #E8F5E9; border-color: #43A047; color: #1B5E20; }
+  .choice-btn.wrong    { background: #FFEBEE; border-color: #EF5350; color: #C62828; }
+  .choice-letter {
+    display: inline-block;
+    width: 28px; height: 28px;
+    background: #1E88E5;
+    color: white;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 28px;
+    text-align: center;
+    margin-right: 0.5rem;
+    font-family: 'Fredoka One', cursive;
+    flex-shrink: 0;
+  }
+  .choice-btn.correct .choice-letter { background: #43A047; }
+  .choice-btn.wrong   .choice-letter { background: #EF5350; }
+
+  .points-label {
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 1.5rem;
+  }
+  .points-label span { color: #FFB300; font-family: 'Fredoka One', cursive; font-size: 1rem; }
+
+  /* ─── RESULT SCREEN ─────────────────────────────────── */
+  #result {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  .result-card {
+    background: white;
+    border-radius: 28px;
+    padding: 3rem 2.5rem;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 10;
+    animation: bounceIn 0.6s ease;
+  }
+  .result-emoji { font-size: 5rem; display: block; animation: float 2.5s ease-in-out infinite; margin-bottom: 0.5rem; }
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    color: #1565C0;
+    margin-bottom: 0.5rem;
+  }
+  .result-subtitle { color: var(--muted); font-weight: 600; font-size: 1rem; margin-bottom: 2rem; }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1E88E5, #1565C0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2rem;
+    box-shadow: 0 8px 30px rgba(21,101,192,0.4);
+  }
+  .score-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3rem;
+    color: white;
+    line-height: 1;
+  }
+  .score-label { color: rgba(255,255,255,0.8); font-size: 0.85rem; font-weight: 700; }
+  .result-stars { font-size: 2.2rem; margin-bottom: 1.5rem; }
+  .result-details {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .result-detail-item { text-align: center; }
+  .result-detail-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    color: var(--text);
+  }
+  .result-detail-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+  /* ─── CONFETTI ───────────────────────────────────────── */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-100px) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* ─── LEADERBOARD / PROGRESS SECTION ───────────────── */
+  .leaderboard-table {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #F0F4FF;
+    transition: background 0.2s;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row:hover { background: #F8FAFF; }
+  .lb-rank {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    width: 40px;
+    color: var(--muted);
+  }
+  .lb-rank.gold   { color: #FFB300; }
+  .lb-rank.silver { color: #90A4AE; }
+  .lb-rank.bronze { color: #A1887F; }
+  .lb-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    margin-right: 0.8rem;
+  }
+  .lb-name { flex: 1; font-weight: 700; }
+  .lb-pts {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: #FFB300;
+  }
+
+  /* ─── MOBILE FRIENDLY ───────────────────────────────── */
+  @media (max-width: 600px) {
+    .choices-grid { grid-template-columns: 1fr; }
+    .welcome-banner { flex-direction: column; gap: 1rem; }
+    .landing-cards { display: none; }
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-top: 1px solid #E3E8FF;
+  }
+
+  /* ─── MODAL ──────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: slideUp 0.3s ease;
+    text-align: center;
+  }
+  .modal-box h3 { font-family: 'Fredoka One', cursive; font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .modal-box p { color: var(--muted); font-weight: 600; margin-bottom: 1.5rem; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1565C0;
+    color: white;
+    font-weight: 700;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    z-index: 300;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .tab-nav {
+    display: flex;
+    gap: 0.5rem;
+    background: #EEF2FF;
+    border-radius: 16px;
+    padding: 5px;
+    margin-bottom: 1.8rem;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 0.7rem;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .tab-btn.active {
+    background: white;
+    color: #1565C0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 1: LANDING
+═════════════════════════════════════════════ -->
+<div id="landing" class="screen active sky-bg">
+  <!-- clouds -->
+  <div class="cloud" style="width:120px;height:40px;top:10%;animation-duration:28s;animation-delay:-5s;"></div>
+  <div class="cloud" style="width:80px;height:28px;top:22%;animation-duration:22s;animation-delay:-12s;"></div>
+  <div class="cloud" style="width:160px;height:50px;top:5%;animation-duration:35s;animation-delay:-20s;"></div>
+
+  <div class="logo-wrapper" style="margin-top:4rem;">
+    <span class="logo-icon">🧮</span>
+    <div class="logo-title">MathQuest</div>
+    <div class="logo-sub">✨ Grade 3 Math Adventure ✨</div>
+    <div class="stars-row">⭐ 🎯 🏆 🎉 ⭐</div>
+  </div>
+
+  <div class="landing-cards">
+    <div class="feature-card">
+      <span class="icon">📚</span>
+      <strong>Fun Lessons</strong>
+      <p>Learn step by step!</p>
+    </div>
+    <div class="feature-card">
+      <span class="icon">🎮</span>
+      <strong>Earn Points</strong>
+      <p>Answer to unlock new levels!</p>
+    </div>
+    <div class="feature-card">
+      <span class="icon">🏆</span>
+      <strong>Leaderboard</strong>
+      <p>See how you rank!</p>
+    </div>
+    <div class="feature-card">
+      <span class="icon">🌟</span>
+      <strong>Badges</strong>
+      <p>Collect all achievements!</p>
+    </div>
+  </div>
+
+  <div class="btn-group" style="margin-bottom:3rem;">
+    <button class="btn btn-primary" onclick="showAuth('login')">🔑 Log In</button>
+    <button class="btn btn-secondary" onclick="showAuth('register')">✏️ Sign Up</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 2: AUTH (Login / Register)
+═════════════════════════════════════════════ -->
+<div id="auth" class="screen sky-bg">
+  <div class="cloud" style="width:100px;height:34px;top:8%;animation-duration:25s;"></div>
+  <div class="cloud" style="width:140px;height:44px;top:18%;animation-duration:32s;animation-delay:-8s;"></div>
+
+  <div class="auth-box">
+    <div style="text-align:center;font-size:3rem;margin-bottom:0.5rem;">🧮</div>
+    <h2>MathQuest</h2>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login"    onclick="switchTab('login')">🔑 Log In</button>
+      <button class="auth-tab"        id="tab-register" onclick="switchTab('register')">✏️ Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Your username...">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Your password...">
+        <div class="error-msg" id="login-err">❌ Username or password is incorrect!</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;" onclick="doLogin()">Let's Go! 🚀</button>
+      <p style="text-align:center;margin-top:1rem;font-size:0.85rem;color:var(--muted);font-weight:600;">Don't have an account? <a href="#" onclick="switchTab('register')" style="color:#1E88E5;">Sign up free!</a></p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none;">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" id="reg-first" placeholder="e.g. Maria">
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="reg-last" placeholder="e.g. Santos">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="e.g. student@school.com">
+      </div>
+      <div class="form-group">
+        <label>Grade Level</label>
+        <select id="reg-grade">
+          <option value="3" selected>Grade 3</option>
+          <option value="4">Grade 4</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="Choose a username...">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Create a password...">
+        <div class="error-msg" id="reg-err">⚠️ Please fill in all fields!</div>
+      </div>
+      <button class="btn btn-secondary" style="width:100%;margin-top:0.5rem;" onclick="doRegister()">Create Account 🎉</button>
+    </div>
+
+    <p style="text-align:center;margin-top:1.5rem;">
+      <a href="#" onclick="showScreen('landing')" style="color:var(--muted);font-size:0.85rem;font-weight:600;">← Back to Home</a>
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 3: DASHBOARD
+═════════════════════════════════════════════ -->
+<div id="dashboard" class="screen">
+  <nav class="topnav">
+    <div class="nav-logo">🧮 MathQuest</div>
+    <div class="student-info">
+      <div class="student-points">⭐ <span id="nav-points">0</span> pts</div>
+      <div>
+        <div class="student-name" id="nav-name">Student</div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:600;text-align:right;" id="nav-grade">Grade 3</div>
+      </div>
+      <div class="avatar" id="nav-avatar">S</div>
+      <button class="btn btn-sm" style="background:#ECEFF1;color:var(--muted);box-shadow:none;" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </nav>
+
+  <div class="dash-content">
+    <!-- welcome -->
+    <div class="welcome-banner">
+      <div>
+        <h2>Hello, <span id="dash-name">Student</span>! 👋</h2>
+        <p>Ready for your math adventure today?</p>
+        <div style="margin-top:0.8rem;font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.8);">Level Progress</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="dash-progress" style="--prog:45%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div>
+          <div class="stat-label">Total Points</div>
+          <div class="stat-value" id="stat-points">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📖</div>
+        <div>
+          <div class="stat-label">Lessons Done</div>
+          <div class="stat-value" id="stat-lessons">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div>
+          <div class="stat-label">Best Score</div>
+          <div class="stat-value" id="stat-best">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div>
+          <div class="stat-label">Day Streak</div>
+          <div class="stat-value" id="stat-streak">1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tabs -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchDashTab('lessons',this)">📚 Lessons</button>
+      <button class="tab-btn" onclick="switchDashTab('progress',this)">📊 My Progress</button>
+      <button class="tab-btn" onclick="switchDashTab('leaderboard',this)">🏆 Leaderboard</button>
+    </div>
+
+    <!-- LESSONS TAB -->
+    <div class="tab-pane active" id="tab-lessons">
+      <div class="section-header">📚 Choose a Lesson</div>
+      <div class="lessons-grid" id="lessons-grid">
+        <!-- JS filled -->
+      </div>
+    </div>
+
+    <!-- PROGRESS TAB -->
+    <div class="tab-pane" id="tab-progress">
+      <div class="section-header">📊 My Progress</div>
+      <div id="progress-list" style="display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem;"></div>
+    </div>
+
+    <!-- LEADERBOARD TAB -->
+    <div class="tab-pane" id="tab-leaderboard">
+      <div class="section-header">🏆 Top Students</div>
+      <div class="leaderboard-table" id="lb-table"></div>
+    </div>
+  </div>
+
+  <div class="footer">© 2025 MathQuest CAI System • Grade 3 Mathematics</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 4: QUIZ
+═════════════════════════════════════════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-info">
+      <div class="quiz-title" id="quiz-lesson-name">Lesson</div>
+      <div class="quiz-progress-text">Question <span id="q-current">1</span> of <span id="q-total">5</span></div>
+    </div>
+    <div class="quiz-prog-bar">
+      <div class="quiz-prog-fill" id="q-prog-fill" style="width:0%"></div>
+    </div>
+    <div class="timer-bubble" id="q-timer">⏱ 30</div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="mascot-speech">
+      <div class="mascot" id="q-mascot">🦉</div>
+      <div class="speech-bubble" id="q-hint">Think carefully and pick the best answer!</div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-num" id="q-num">QUESTION 1</div>
+      <div class="question-text" id="q-text">What is 5 + 3?</div>
+      <div class="choices-grid" id="q-choices"></div>
+      <div class="points-label">This question is worth <span id="q-pts">10</span> points</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SCREEN 5: RESULT
+═════════════════════════════════════════════ -->
+<div id="result" class="screen sky-bg">
+  <div class="cloud" style="width:120px;height:38px;top:5%;animation-duration:28s;"></div>
+  <div class="result-card">
+    <span class="result-emoji" id="res-emoji">🏆</span>
+    <div class="result-title" id="res-title">Awesome!</div>
+    <div class="result-subtitle" id="res-sub">You completed the lesson!</div>
+    <div class="score-circle">
+      <div class="score-num" id="res-score">0</div>
+      <div class="score-label">Points Earned</div>
+    </div>
+    <div class="result-stars" id="res-stars">⭐⭐⭐</div>
+    <div class="result-details">
+      <div class="result-detail-item">
+        <div class="result-detail-val" id="res-correct">0/0</div>
+        <div class="result-detail-label">Correct</div>
+      </div>
+      <div class="result-detail-item">
+        <div class="result-detail-val" id="res-time">0s</div>
+        <div class="result-detail-label">Time Taken</div>
+      </div>
+      <div class="result-detail-item">
+        <div class="result-detail-val" id="res-accuracy">0%</div>
+        <div class="result-detail-label">Accuracy</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary"   onclick="retryLesson()">🔄 Try Again</button>
+      <button class="btn btn-secondary" onclick="showScreen('dashboard')">🏠 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LOCK MODAL ─── -->
+<div class="modal-overlay" id="lock-modal">
+  <div class="modal-box">
+    <div style="font-size:3.5rem;margin-bottom:0.5rem;">🔒</div>
+    <h3>Locked!</h3>
+    <p id="lock-msg">You need more points to unlock this lesson.<br><strong>Keep practicing!</strong></p>
+    <button class="btn btn-primary btn-sm" onclick="closeModal('lock-modal')">Got It! 👍</button>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast">🎉 Nice!</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA — Students, Lessons, Questions
+// ═══════════════════════════════════════
+const LESSONS = [
+  {
+    id: 1, name: "Counting & Numbers", emoji: "🔢",
+    description: "Count from 1 to 100 and understand place value!",
+    color: "#E3F2FD", iconBg: "linear-gradient(135deg,#42A5F5,#1E88E5)",
+    minPoints: 0, questions: [
+      { id:1, text:"What number comes after 29?",         points:10, choices:["28","30","31","20"],    answer:1 },
+      { id:2, text:"How many tens are in the number 50?", points:10, choices:["4","5","6","3"],         answer:1 },
+      { id:3, text:"Which number is greatest?",           points:10, choices:["47","39","82","61"],     answer:2 },
+      { id:4, text:"What is 40 + 7?",                     points:10, choices:["407","74","47","57"],    answer:2 },
+      { id:5, text:"Count by 5s: 5, 10, 15, ___",         points:10, choices:["18","19","20","25"],    answer:2 }
+    ]
+  },
+  {
+    id: 2, name: "Addition Fun", emoji: "➕",
+    description: "Add two- and three-digit numbers!",
+    color: "#FFF8E1", iconBg: "linear-gradient(135deg,#FFD54F,#FFB300)",
+    minPoints: 30, questions: [
+      { id:6,  text:"What is 13 + 25?",            points:10, choices:["37","38","35","39"],  answer:1 },
+      { id:7,  text:"What is 47 + 36?",            points:15, choices:["73","83","75","84"],  answer:1 },
+      { id:8,  text:"Sam has 24 apples. He gets 18 more. How many now?", points:15, choices:["32","42","43","41"], answer:1 },
+      { id:9,  text:"What is 100 + 200 + 50?",     points:15, choices:["300","350","450","250"], answer:1 },
+      { id:10, text:"What is 56 + 44?",            points:15, choices:["90","100","110","95"], answer:1 }
+    ]
+  },
+  {
+    id: 3, name: "Subtraction Adventure", emoji: "➖",
+    description: "Subtract numbers and find the difference!",
+    color: "#F3E5F5", iconBg: "linear-gradient(135deg,#CE93D8,#AB47BC)",
+    minPoints: 80, questions: [
+      { id:11, text:"What is 15 − 7?",              points:10, choices:["6","7","8","9"],     answer:2 },
+      { id:12, text:"What is 50 − 23?",             points:15, choices:["27","28","37","23"], answer:0 },
+      { id:13, text:"A basket had 30 oranges. 14 were eaten. How many left?",
+                                                     points:15, choices:["14","15","16","17"], answer:2 },
+      { id:14, text:"What is 100 − 45?",            points:15, choices:["55","65","45","50"], answer:0 },
+      { id:15, text:"Which subtraction equals 9?",  points:15, choices:["17−7","15−6","12−3","18−9"], answer:3 }
+    ]
+  },
+  {
+    id: 4, name: "Multiplication Magic", emoji: "✖️",
+    description: "Discover the magic of multiplication!",
+    color: "#E8F5E9", iconBg: "linear-gradient(135deg,#81C784,#43A047)",
+    minPoints: 160, questions: [
+      { id:16, text:"What is 3 × 4?",               points:15, choices:["7","10","12","14"],  answer:2 },
+      { id:17, text:"What is 5 × 6?",               points:15, choices:["25","30","35","11"], answer:1 },
+      { id:18, text:"There are 4 bags with 7 apples each. How many apples total?",
+                                                     points:15, choices:["11","24","28","32"], answer:2 },
+      { id:19, text:"What is 8 × 3?",               points:15, choices:["21","22","24","26"], answer:2 },
+      { id:20, text:"What is 9 × 9?",               points:20, choices:["72","81","90","79"], answer:1 }
+    ]
+  },
+  {
+    id: 5, name: "Division Discovery", emoji: "➗",
+    description: "Share equally using division!",
+    color: "#FBE9E7", iconBg: "linear-gradient(135deg,#FF8A65,#F4511E)",
+    minPoints: 250, questions: [
+      { id:21, text:"What is 12 ÷ 3?",              points:15, choices:["3","4","5","6"],     answer:1 },
+      { id:22, text:"What is 20 ÷ 4?",              points:15, choices:["4","5","6","7"],     answer:1 },
+      { id:23, text:"Share 18 cookies among 3 friends. Each gets:",
+                                                     points:15, choices:["5","6","7","8"],    answer:1 },
+      { id:24, text:"What is 30 ÷ 6?",              points:15, choices:["4","5","6","7"],     answer:1 },
+      { id:25, text:"What is 45 ÷ 9?",              points:20, choices:["4","5","6","7"],     answer:1 }
+    ]
+  },
+  {
+    id: 6, name: "Fractions Fun", emoji: "🍕",
+    description: "Understand halves, thirds, and quarters!",
+    color: "#E0F7FA", iconBg: "linear-gradient(135deg,#4DD0E1,#0097A7)",
+    minPoints: 350, questions: [
+      { id:26, text:"What fraction is shaded when a pizza is split into 4 equal parts and 1 is shaded?",
+                                                     points:15, choices:["1/4","1/2","3/4","1/3"], answer:0 },
+      { id:27, text:"Which fraction is bigger: 1/2 or 1/4?",
+                                                     points:15, choices:["1/4","1/2","Equal","Depends"], answer:1 },
+      { id:28, text:"How many fourths equal one whole?",
+                                                     points:15, choices:["2","3","4","5"],     answer:2 },
+      { id:29, text:"What is 1/2 + 1/2?",           points:15, choices:["1/4","2/4","1","2"], answer:2 },
+      { id:30, text:"A chocolate bar has 6 pieces. Maria eats 2. What fraction did she eat?",
+                                                     points:20, choices:["2/4","1/3","2/3","1/6"], answer:1 }
+    ]
+  }
+];
+
+const LEADERBOARD_DEMO = [
+  { name:"Maria S.",  avatar:"👧", bg:"#FFF9C4", pts:480 },
+  { name:"Juan D.",   avatar:"👦", bg:"#E3F2FD", pts:420 },
+  { name:"Ana R.",    avatar:"👧", bg:"#F3E5F5", pts:390 },
+  { name:"Carlos M.", avatar:"👦", bg:"#E8F5E9", pts:310 },
+  { name:"Sofia L.",  avatar:"👧", bg:"#FBE9E7", pts:270 },
+];
+
+const HINTS = [
+  "Think carefully and pick the best answer!",
+  "You can do this! Take your time. 😊",
+  "Remember what you learned in class!",
+  "Read the question slowly first!",
+  "Trust yourself — you know this! 💪"
+];
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let state = {
+  students: [
+    { id:"S001", first:"Demo", last:"Student", grade:3, email:"demo@school.com",
+      username:"student", password:"pass123", points:170, lessonsCompleted:[1,2], bestScore:{1:50,2:70} }
+  ],
+  currentStudent: null,
+  currentLesson: null,
+  quiz: {
+    questions: [], index: 0, score: 0,
+    correct: 0, timer: null, elapsed: 0,
+    answered: false, startTime: null
+  }
+};
+
+// ─── SCREEN ROUTING ───────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+}
+
+// ─── AUTH ─────────────────────────────
+function showAuth(tab) {
+  showScreen('auth');
+  switchTab(tab);
+}
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display    = tab==='login'    ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active',    tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const found = state.students.find(s => s.username===u && s.password===p);
+  const err = document.getElementById('login-err');
+  if (!found) { err.style.display='block'; return; }
+  err.style.display='none';
+  state.currentStudent = found;
+  showScreen('dashboard');
+  showToast('Welcome back, ' + found.first + '! 🎉');
+}
+
+function doRegister() {
+  const first  = document.getElementById('reg-first').value.trim();
+  const last   = document.getElementById('reg-last').value.trim();
+  const email  = document.getElementById('reg-email').value.trim();
+  const grade  = +document.getElementById('reg-grade').value;
+  const user   = document.getElementById('reg-user').value.trim();
+  const pass   = document.getElementById('reg-pass').value;
+  const err    = document.getElementById('reg-err');
+  if (!first||!last||!email||!user||!pass) { err.style.display='block'; return; }
+  err.style.display='none';
+  const newS = { id:'S'+(Date.now()), first, last, grade, email, username:user, password:pass,
+                 points:0, lessonsCompleted:[], bestScore:{} };
+  state.students.push(newS);
+  state.currentStudent = newS;
+  showScreen('dashboard');
+  showToast('Welcome, ' + first + '! Let the adventure begin! 🚀');
+}
+
+function doLogout() {
+  state.currentStudent = null;
+  showScreen('landing');
+}
+
+// ─── DASHBOARD ────────────────────────
+function renderDashboard() {
+  const s = state.currentStudent;
+  if (!s) return;
+
+  document.getElementById('nav-name').textContent    = s.first + ' ' + s.last;
+  document.getElementById('nav-grade').textContent   = 'Grade ' + s.grade;
+  document.getElementById('nav-avatar').textContent  = s.first[0].toUpperCase();
+  document.getElementById('nav-points').textContent  = s.points;
+  document.getElementById('dash-name').textContent   = s.first;
+  document.getElementById('stat-points').textContent = s.points;
+  document.getElementById('stat-lessons').textContent= s.lessonsCompleted.length;
+
+  const bests = Object.values(s.bestScore || {});
+  document.getElementById('stat-best').textContent = bests.length ? Math.max(...bests) + 'pts' : '—';
+
+  // progress bar
+  const maxPts = 500;
+  const pct = Math.min(100, Math.round((s.points/maxPts)*100));
+  const pb = document.getElementById('dash-progress');
+  pb.style.setProperty('--prog', pct+'%');
+  pb.style.width = pct+'%';
+
+  renderLessons();
+  renderProgress();
+  renderLeaderboard();
+}
+
+function renderLessons() {
+  const s   = state.currentStudent;
+  const grid = document.getElementById('lessons-grid');
+  grid.innerHTML = '';
+
+  LESSONS.forEach(lesson => {
+    const done    = s.lessonsCompleted.includes(lesson.id);
+    const locked  = s.points < lesson.minPoints;
+    const div     = document.createElement('div');
+    div.className = 'lesson-card' + (locked ? ' locked' : '') + (done ? ' completed' : '');
+    div.style.background = lesson.color;
+
+    const badge = done
+      ? '<span class="done-badge">✅ Completed</span>'
+      : locked
+        ? `<span class="lock-badge">🔒 Need ${lesson.minPoints} pts</span>`
+        : '<span class="lesson-points-badge">🎮 Play Now!</span>';
+
+    div.innerHTML = `
+      ${done ? '<div class="ribbon">DONE</div>' : ''}
+      <div class="lesson-card-icon" style="background:${lesson.iconBg}">${lesson.emoji}</div>
+      <h3>${lesson.name}</h3>
+      <p>${lesson.description}</p>
+      <div class="lesson-meta">
+        ${badge}
+        <span style="font-size:0.8rem;color:var(--muted);font-weight:700;">⭐ ${lesson.questions.reduce((a,q)=>a+q.points,0)} pts</span>
+      </div>
+    `;
+    div.onclick = () => locked ? openModal('lock-modal', lesson) : startLesson(lesson);
+    grid.appendChild(div);
+  });
+}
+
+function renderProgress() {
+  const s = state.currentStudent;
+  const el = document.getElementById('progress-list');
+  el.innerHTML = '';
+  LESSONS.forEach(lesson => {
+    const done    = s.lessonsCompleted.includes(lesson.id);
+    const locked  = s.points < lesson.minPoints;
+    const best    = s.bestScore[lesson.id] || 0;
+    const maxPts  = lesson.questions.reduce((a,q)=>a+q.points,0);
+    const pct     = maxPts ? Math.round((best/maxPts)*100) : 0;
+    const color   = done ? '#43A047' : locked ? '#90A4AE' : '#1E88E5';
+
+    const card = document.createElement('div');
+    card.style.cssText = 'background:white;border-radius:16px;padding:1.2rem 1.5rem;box-shadow:0 4px 14px rgba(0,0,0,0.08);';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem;">
+        <div style="display:flex;align-items:center;gap:0.8rem;">
+          <span style="font-size:1.8rem;">${lesson.emoji}</span>
+          <div>
+            <div style="font-weight:800;color:var(--text);">${lesson.name}</div>
+            <div style="font-size:0.8rem;color:var(--muted);font-weight:600;">${done ? 'Completed ✅' : locked ? '🔒 Locked' : 'Available'}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:${color};">${best} pts</div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:600;">Best Score</div>
+        </div>
+      </div>
+      <div style="background:#EEF2FF;border-radius:20px;height:8px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${color};border-radius:20px;transition:width 1s ease;"></div>
+      </div>
+      <div style="text-align:right;font-size:0.75rem;font-weight:700;color:var(--muted);margin-top:4px;">${pct}% of max pts</div>
+    `;
+    el.appendChild(card);
+  });
+}
+
+function renderLeaderboard() {
+  const s = state.currentStudent;
+  const lb = document.getElementById('lb-table');
+  const all = [...LEADERBOARD_DEMO];
+  // insert current student
+  const existing = all.find(x => x.name === s.first + ' ' + s.last[0] + '.');
+  if (!existing) all.push({ name: s.first + ' ' + s.last[0] + '.', avatar:'⭐', bg:'#E3F2FD', pts: s.points, isSelf: true });
+  else existing.pts = s.points;
+  all.sort((a,b) => b.pts - a.pts);
+
+  lb.innerHTML = '';
+  all.forEach((item, i) => {
+    const rankClass = i===0 ? 'gold' : i===1 ? 'silver' : i===2 ? 'bronze' : '';
+    const rank = i===0 ? '🥇' : i===1 ? '🥈' : i===2 ? '🥉' : (i+1);
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    if (item.isSelf) row.style.cssText = 'background:#E3F2FD;font-style:italic;';
+    row.innerHTML = `
+      <div class="lb-rank ${rankClass}">${rank}</div>
+      <div class="lb-avatar" style="background:${item.bg}">${item.avatar}</div>
+      <div class="lb-name">${item.name}${item.isSelf ? ' (You)' : ''}</div>
+      <div class="lb-pts">⭐ ${item.pts}</div>
+    `;
+    lb.appendChild(row);
+  });
+}
+
+function switchDashTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// ─── LESSON / QUIZ ────────────────────
+function startLesson(lesson) {
+  state.currentLesson = lesson;
+  const q = state.quiz;
+  q.questions = shuffle([...lesson.questions]);
+  q.index = 0; q.score = 0; q.correct = 0;
+  q.elapsed = 0; q.answered = false;
+  q.startTime = Date.now();
+
+  document.getElementById('quiz-lesson-name').textContent = lesson.emoji + ' ' + lesson.name;
+  document.getElementById('q-total').textContent = q.questions.length;
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q   = state.quiz;
+  const qs  = q.questions;
+  if (q.index >= qs.length) { finishQuiz(); return; }
+
+  const curr = qs[q.index];
+  q.answered = false;
+
+  // header
+  document.getElementById('q-current').textContent = q.index + 1;
+  document.getElementById('q-prog-fill').style.width = ((q.index / qs.length) * 100) + '%';
+
+  // hint
+  document.getElementById('q-hint').textContent = HINTS[q.index % HINTS.length];
+
+  // question
+  document.getElementById('q-num').textContent  = 'QUESTION ' + (q.index+1);
+  document.getElementById('q-text').textContent = curr.text;
+  document.getElementById('q-pts').textContent  = curr.points;
+
+  // choices
+  const grid = document.getElementById('q-choices');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  curr.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${letters[i]}</span>${c}`;
+    btn.onclick = () => selectAnswer(i, curr, btn);
+    grid.appendChild(btn);
+  });
+
+  // timer
+  clearInterval(q.timer);
+  let timeLeft = 30;
+  const timerEl = document.getElementById('q-timer');
+  timerEl.className = 'timer-bubble';
+  timerEl.textContent = '⏱ ' + timeLeft;
+  q.timer = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = '⏱ ' + timeLeft;
+    if (timeLeft <= 10) timerEl.className = 'timer-bubble warning';
+    if (timeLeft <= 0) {
+      clearInterval(q.timer);
+      if (!q.answered) autoTimeout(curr);
+    }
+  }, 1000);
+}
+
+function autoTimeout(curr) {
+  state.quiz.answered = true;
+  const btns = document.querySelectorAll('.choice-btn');
+  btns[curr.answer].classList.add('correct');
+  document.getElementById('q-hint').textContent = '⏰ Time\'s up! The correct answer was highlighted.';
+  setTimeout(() => nextQuestion(), 2000);
+}
+
+function selectAnswer(chosen, curr, btn) {
+  if (state.quiz.answered) return;
+  state.quiz.answered = true;
+  clearInterval(state.quiz.timer);
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => b.onclick = null);
+
+  if (chosen === curr.answer) {
+    btn.classList.add('correct');
+    state.quiz.score   += curr.points;
+    state.quiz.correct += 1;
+    document.getElementById('q-hint').textContent = '🎉 Correct! Great job!';
+    showToast('+' + curr.points + ' points! 🌟');
+  } else {
+    btn.classList.add('wrong');
+    btns[curr.answer].classList.add('correct');
+    document.getElementById('q-hint').textContent = '❌ Not quite! The correct answer is shown in green.';
+  }
+
+  state.quiz.elapsed = Math.floor((Date.now() - state.quiz.startTime) / 1000);
+  setTimeout(() => nextQuestion(), 1800);
+}
+
+function nextQuestion() {
+  state.quiz.index++;
+  renderQuestion();
+}
+
+function finishQuiz() {
+  const q   = state.quiz;
+  const s   = state.currentStudent;
+  const lesson = state.currentLesson;
+
+  // save score
+  if (!s.bestScore[lesson.id] || q.score > s.bestScore[lesson.id])
+    s.bestScore[lesson.id] = q.score;
+
+  // mark completed & award points
+  const maxPts = lesson.questions.reduce((a,qq)=>a+qq.points,0);
+  if (q.score >= maxPts * 0.6 && !s.lessonsCompleted.includes(lesson.id)) {
+    s.lessonsCompleted.push(lesson.id);
+    s.points += q.score;
+  } else if (!s.lessonsCompleted.includes(lesson.id)) {
+    s.points += Math.floor(q.score * 0.5);
+  }
+
+  // result screen
+  const pct = Math.round((q.correct / q.questions.length) * 100);
+  const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+  const emoji = pct >= 90 ? '🏆' : pct >= 60 ? '🎉' : '💪';
+  const title = pct >= 90 ? 'Outstanding!' : pct >= 60 ? 'Well Done!' : 'Keep Trying!';
+
+  document.getElementById('res-emoji').textContent  = emoji;
+  document.getElementById('res-title').textContent  = title;
+  document.getElementById('res-sub').textContent    = '"' + lesson.name + '" completed!';
+  document.getElementById('res-score').textContent  = q.score;
+  document.getElementById('res-stars').textContent  = stars;
+  document.getElementById('res-correct').textContent= q.correct + '/' + q.questions.length;
+  document.getElementById('res-time').textContent   = q.elapsed + 's';
+  document.getElementById('res-accuracy').textContent= pct + '%';
+
+  showScreen('result');
+  if (pct >= 60) spawnConfetti();
+}
+
+function retryLesson() {
+  startLesson(state.currentLesson);
+}
+
+// ─── MODAL ────────────────────────────
+function openModal(id, lesson) {
+  if (lesson) {
+    const needed = lesson.minPoints - state.currentStudent.points;
+    document.getElementById('lock-msg').innerHTML =
+      `You need <strong>${lesson.minPoints} pts</strong> to unlock <em>${lesson.name}</em>.<br>` +
+      `You need <strong>${needed} more pts</strong>. Keep practicing! 💪`;
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ─── TOAST ────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── CONFETTI ─────────────────────────
+function spawnConfetti() {
+  const colors = ['#FFD54F','#EF5350','#42A5F5','#81C784','#CE93D8','#FF8A65'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*10}px;
+      height:${6+Math.random()*10}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${2+Math.random()*2}s;
+      animation-delay:${Math.random()*0.8}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+// ─── UTILS ────────────────────────────
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+// ─── INIT ─────────────────────────────
+showScreen('landing');
+</script>
+</body>
+</html>

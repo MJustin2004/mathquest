@@ -1,0 +1,6 @@
+INDEX VERSION 1.134+C:\MathQuest CAI\backend\.metadata\.plugins\org.eclipse.jdt.core
+2389818501.index
+2517733193.index
+1119467555.index
+2913380332.index
+1865797976.index
